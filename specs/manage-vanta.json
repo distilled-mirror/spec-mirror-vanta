@@ -9800,6 +9800,10 @@
       },
       "RiskScenario": {
         "properties": {
+          "id": {
+            "type": "string",
+            "description": "The risk scenario's object ID, assigned by Vanta."
+          },
           "riskId": {
             "type": "string",
             "description": "The unique ID of the risk specified by the user. Used to reference and update existing risks."
@@ -9922,6 +9926,7 @@
           }
         },
         "required": [
+          "id",
           "riskId",
           "description",
           "isSensitive",
@@ -33372,6 +33377,7 @@
                       "results": {
                         "data": [
                           {
+                            "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                             "riskId": "assets-not-identified-and-protected",
                             "description": "Assets are not identified and protected according to company requirements.",
                             "detailedDescription": null,
@@ -33616,6 +33622,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -33713,6 +33720,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -33807,6 +33815,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -33913,6 +33922,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
@@ -34920,6 +34930,7 @@
                 "examples": {
                   "Example 1": {
                     "value": {
+                      "id": "65e9f1cd2a0b4c6d8e0f1a2b",
                       "riskId": "assets-not-identified-and-protected",
                       "description": "Assets are not identified and protected according to company requirements.",
                       "detailedDescription": null,
