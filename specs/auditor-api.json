@@ -5200,7 +5200,7 @@
               "type": "string"
             },
             "type": "array",
-            "description": "Framework codes this request addresses.\nAn empty array if no framework codes are associated."
+            "description": "Framework codes this request addresses.\nOmit or pass an empty array if no framework codes are associated."
           },
           "cadence": {
             "allOf": [
@@ -5234,8 +5234,7 @@
         "required": [
           "uniqueId",
           "title",
-          "requestType",
-          "frameworkCodes"
+          "requestType"
         ],
         "type": "object",
         "additionalProperties": false
