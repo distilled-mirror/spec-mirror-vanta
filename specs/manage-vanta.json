@@ -7348,6 +7348,7 @@
           "standard": {
             "type": "string",
             "enum": [
+              "aescsf",
               "aiact",
               "aiuc1",
               "aiuc1_26q3",
@@ -7435,6 +7436,7 @@
           "standard": {
             "type": "string",
             "enum": [
+              "aescsf",
               "aiact",
               "aiuc1",
               "aiuc1_26q3",
@@ -35651,6 +35653,341 @@
           }
         ],
         "parameters": []
+      }
+    },
+    "/risk-tasks": {
+      "get": {
+        "operationId": "ListRiskTasks",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_RiskTask_"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "results": {
+                        "data": [
+                          {
+                            "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                            "title": "Rotate production database credentials",
+                            "description": "Rotate production database credentials",
+                            "status": "OPEN",
+                            "dueDate": "2026-11-01T00:00:00.000Z",
+                            "completionDate": null,
+                            "owner": "alex@example.com",
+                            "riskScenarioIds": [
+                              "credential-leak"
+                            ],
+                            "externalTicket": null,
+                            "note": "Coordinate the rotation with the platform team.",
+                            "creationDate": "2026-09-15T14:03:11.000Z",
+                            "modificationDate": "2026-09-20T09:12:45.000Z"
+                          }
+                        ],
+                        "pageInfo": {
+                          "hasNextPage": false,
+                          "hasPreviousPage": false,
+                          "startCursor": "eyJpIjowfQ==",
+                          "endCursor": "eyJpIjowfQ=="
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "List the tasks in your risk scenarios' treatment plans, oldest first.\n\nReturns every risk task you can view, including tasks linked only to\narchived risk scenarios and tasks linked to none.",
+        "summary": "List risk tasks",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageSize"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageCursor",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageCursor"
+            }
+          },
+          {
+            "description": "Only return tasks linked to at least one of these risk scenarios. Give each risk scenario's `riskId`, as `riskScenarioIds` lists it, or its object ID. When several risk scenarios share a `riskId`, it names the one that isn't archived, or else the one archived first. A value that names no risk scenario you can view matches no task.",
+            "in": "query",
+            "name": "riskScenarioIdMatchesAny",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "/risk-tasks/{riskTaskId}": {
+      "get": {
+        "operationId": "GetRiskTask",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskTask"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                      "title": "Rotate production database credentials",
+                      "description": "Rotate production database credentials",
+                      "status": "OPEN",
+                      "dueDate": "2026-11-01T00:00:00.000Z",
+                      "completionDate": null,
+                      "owner": "alex@example.com",
+                      "riskScenarioIds": [
+                        "credential-leak"
+                      ],
+                      "externalTicket": null,
+                      "note": "Coordinate the rotation with the platform team.",
+                      "creationDate": "2026-09-15T14:03:11.000Z",
+                      "modificationDate": "2026-09-20T09:12:45.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Get one task from a risk scenario's treatment plan.\n\nReturns 404 if the task does not exist or you cannot view it.",
+        "summary": "Get risk task by ID",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskTaskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "patch": {
+        "operationId": "UpdateRiskTask",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskTask"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                      "title": "Rotate production database credentials",
+                      "description": "Rotate production database credentials",
+                      "status": "OPEN",
+                      "dueDate": "2026-11-01T00:00:00.000Z",
+                      "completionDate": null,
+                      "owner": "alex@example.com",
+                      "riskScenarioIds": [
+                        "credential-leak"
+                      ],
+                      "externalTicket": null,
+                      "note": "Coordinate the rotation with the platform team.",
+                      "creationDate": "2026-09-15T14:03:11.000Z",
+                      "modificationDate": "2026-09-20T09:12:45.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Change a risk task's due date.\n\nReturns 404 if the task does not exist or you cannot change it.",
+        "summary": "Update a risk task",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskTaskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRiskTaskInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk-tasks/{riskTaskId}/complete": {
+      "post": {
+        "operationId": "CompleteRiskTask",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskTask"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                      "title": "Rotate production database credentials",
+                      "description": "Rotate production database credentials",
+                      "status": "CLOSED",
+                      "dueDate": "2026-11-01T00:00:00.000Z",
+                      "completionDate": "2026-10-28T16:42:07.000Z",
+                      "owner": "alex@example.com",
+                      "riskScenarioIds": [
+                        "credential-leak"
+                      ],
+                      "externalTicket": null,
+                      "note": "Coordinate the rotation with the platform team.",
+                      "creationDate": "2026-09-15T14:03:11.000Z",
+                      "modificationDate": "2026-10-28T16:42:07.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Mark a risk task complete.\n\nA task that is already complete is returned unchanged. A task tracked in\na task tracker can't be completed here: close its ticket instead.\n\nReturns 404 if the task does not exist or you cannot change it.",
+        "summary": "Complete a risk task",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskTaskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteRiskTaskInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/risk-tasks/{riskTaskId}/reopen": {
+      "post": {
+        "operationId": "ReopenRiskTask",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiskTask"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "id": "66f1c2a9e4b0a1b2c3d4e5f6",
+                      "title": "Rotate production database credentials",
+                      "description": "Rotate production database credentials",
+                      "status": "OPEN",
+                      "dueDate": "2026-11-01T00:00:00.000Z",
+                      "completionDate": null,
+                      "owner": "alex@example.com",
+                      "riskScenarioIds": [
+                        "credential-leak"
+                      ],
+                      "externalTicket": null,
+                      "note": "Coordinate the rotation with the platform team.",
+                      "creationDate": "2026-09-15T14:03:11.000Z",
+                      "modificationDate": "2026-09-20T09:12:45.000Z"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Mark a completed risk task as not complete.\n\nA task that isn't complete is returned unchanged. A task tracked in a\ntask tracker can't be reopened here: reopen its ticket instead.\n\nReturns 404 if the task does not exist or you cannot change it.",
+        "summary": "Reopen a risk task",
+        "tags": [
+          "Risk Tasks"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskTaskId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       }
     },
     "/sla-settings": {
