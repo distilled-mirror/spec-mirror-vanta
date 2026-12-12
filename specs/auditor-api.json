@@ -4910,6 +4910,7 @@
       },
       "AuditIntegrationCategory": {
         "enum": [
+          "ARTIFICIAL_INTELLIGENCE",
           "ATS_MERGE_ACCOUNT",
           "BACKGROUND_CHECK_SERVICE",
           "CLOUD_PROVIDER",
@@ -7610,8 +7611,7 @@
             "type": "string",
             "enum": [
               "MongoDB Atlas"
-            ],
-            "nullable": false
+            ]
           },
           "projectId": {
             "type": "string"
@@ -7656,8 +7656,7 @@
             "type": "string",
             "enum": [
               "Azure"
-            ],
-            "nullable": false
+            ]
           },
           "location": {
             "type": "string",
@@ -7700,8 +7699,7 @@
             "type": "string",
             "enum": [
               "Azure"
-            ],
-            "nullable": false
+            ]
           },
           "location": {
             "type": "string",
@@ -7751,8 +7749,7 @@
             "type": "string",
             "enum": [
               "Azure"
-            ],
-            "nullable": false
+            ]
           },
           "location": {
             "type": "string",
@@ -7802,8 +7799,7 @@
             "type": "string",
             "enum": [
               "Azure"
-            ],
-            "nullable": false
+            ]
           },
           "location": {
             "type": "string",
@@ -7853,8 +7849,7 @@
             "type": "string",
             "enum": [
               "Azure"
-            ],
-            "nullable": false
+            ]
           },
           "location": {
             "type": "string",
@@ -7901,8 +7896,7 @@
             "type": "string",
             "enum": [
               "Azure"
-            ],
-            "nullable": false
+            ]
           },
           "location": {
             "type": "string",
@@ -7945,8 +7939,7 @@
             "type": "string",
             "enum": [
               "Azure"
-            ],
-            "nullable": false
+            ]
           },
           "location": {
             "type": "string",
@@ -7992,8 +7985,7 @@
             "type": "string",
             "enum": [
               "GCP"
-            ],
-            "nullable": false
+            ]
           },
           "projectId": {
             "type": "string"
@@ -8035,8 +8027,7 @@
             "type": "string",
             "enum": [
               "GCP"
-            ],
-            "nullable": false
+            ]
           },
           "projectId": {
             "type": "string"
@@ -8078,8 +8069,7 @@
             "type": "string",
             "enum": [
               "GCP"
-            ],
-            "nullable": false
+            ]
           },
           "projectId": {
             "type": "string"
@@ -8124,8 +8114,7 @@
             "type": "string",
             "enum": [
               "GCP"
-            ],
-            "nullable": false
+            ]
           },
           "projectId": {
             "type": "string",
@@ -8168,8 +8157,7 @@
             "type": "string",
             "enum": [
               "DigitalOcean"
-            ],
-            "nullable": false
+            ]
           },
           "region": {
             "type": "string"
@@ -8211,8 +8199,7 @@
             "type": "string",
             "enum": [
               "DigitalOcean"
-            ],
-            "nullable": false
+            ]
           },
           "region": {
             "type": "string"
@@ -8254,8 +8241,7 @@
             "type": "string",
             "enum": [
               "DigitalOcean"
-            ],
-            "nullable": false
+            ]
           },
           "region": {
             "type": "string"
@@ -8300,8 +8286,7 @@
             "type": "string",
             "enum": [
               "AWS"
-            ],
-            "nullable": false
+            ]
           },
           "region": {
             "type": "string"
@@ -8355,8 +8340,7 @@
             "type": "string",
             "enum": [
               "GCP"
-            ],
-            "nullable": false
+            ]
           },
           "projectId": {
             "type": "string",
@@ -8402,8 +8386,7 @@
             "type": "string",
             "enum": [
               "Oracle Cloud"
-            ],
-            "nullable": false
+            ]
           },
           "region": {
             "type": "string"
@@ -8442,8 +8425,7 @@
             "type": "string",
             "enum": [
               "AWS"
-            ],
-            "nullable": false
+            ]
           },
           "region": {
             "type": "string"
@@ -8504,8 +8486,7 @@
             "type": "string",
             "enum": [
               "AWS"
-            ],
-            "nullable": false
+            ]
           },
           "region": {
             "type": "string"
@@ -8553,8 +8534,7 @@
             "type": "string",
             "enum": [
               "GCP"
-            ],
-            "nullable": false
+            ]
           },
           "projectId": {
             "type": "string"
