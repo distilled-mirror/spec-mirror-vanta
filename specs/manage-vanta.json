@@ -10737,6 +10737,42 @@
         "type": "object",
         "additionalProperties": false
       },
+      "AddRiskScenarioEnterpriseRiskMappingsInput": {
+        "properties": {
+          "enterpriseRiskIdsToLink": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Enterprise risk IDs to link. Each entry may be the enterprise risk's Risk ID or object ID. Repeated IDs in this request are deduplicated.",
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "enterpriseRiskIdsToLink"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "RemoveRiskScenarioEnterpriseRiskMappingsInput": {
+        "properties": {
+          "enterpriseRiskIdsToUnlink": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Enterprise risk IDs to unlink. Each entry may be the enterprise risk's Risk ID or object ID. Repeated IDs in this request are deduplicated.",
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "enterpriseRiskIdsToUnlink"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "RiskScenarioCustomAssetMapping": {
         "properties": {
           "customAssetId": {
@@ -35657,6 +35693,82 @@
             }
           }
         ]
+      },
+      "post": {
+        "operationId": "AddEnterpriseRiskMappings",
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        },
+        "description": "Link enterprise risks to a risk scenario. Supply the risk scenario's Risk\nID or object ID in the path, and each enterprise risk's Risk ID or object\nID in the request body. Repeated IDs within the request are deduplicated,\nand enterprise risks that are already linked are left unchanged. Every\ntarget must exist, be viewable by the caller, and be an active enterprise\nrisk with no parent of its own, and the path scenario cannot itself be an\nenterprise risk; otherwise no mappings are added. A risk scenario can be\nlinked to only one enterprise risk unless the organization allows multiple\nenterprise risk parents.",
+        "summary": "Bulk add enterprise risk mappings",
+        "tags": [
+          "Risk Scenarios"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskScenarioId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddRiskScenarioEnterpriseRiskMappingsInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "RemoveEnterpriseRiskMappings",
+        "responses": {
+          "204": {
+            "description": "No content"
+          }
+        },
+        "description": "Unlink enterprise risks from a risk scenario, preserving other mappings.\nSupply the risk scenario's Risk ID or object ID in the path, and each\nenterprise risk's Risk ID or object ID in the request body. Repeated IDs\nwithin the request are deduplicated, and IDs that are not currently linked\nare left unchanged. Every ID must exist and be viewable by the caller;\notherwise no mappings are removed.",
+        "summary": "Bulk remove enterprise risk mappings",
+        "tags": [
+          "Risk Scenarios"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "riskScenarioId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RemoveRiskScenarioEnterpriseRiskMappingsInput"
+              }
+            }
+          }
+        }
       }
     },
     "/risk-scenarios/{riskScenarioId}/mappings/integrations": {
