@@ -456,6 +456,136 @@
         }
       }
     },
+    "/v2.trust-center.access-request.received": {
+      "post": {
+        "operationId": "v2.trust-center.access-request.received",
+        "tags": [
+          "Trust Center"
+        ],
+        "summary": "Trust Center access request received (v2)",
+        "description": "A Trust Center access request was received. Unlike [`v1.trust-center.access-request.received`](/api-reference/trust-center/trust-center-access-request-received), which only carries IDs, this event includes the requester and what they requested. The `accessRequest` object has the same fields that [Get a Trust Center access request](/api-reference/trust-centers/get-trust-center-access-request) returns.\n\nThis event is an early-access feature. Reach out to your Vanta contact to enable it. Only users who can view Trust Center access requests in Vanta can see and subscribe to this event.\n\n**When it is sent:**\n- Only when an enabled endpoint subscribes to this event by name.\n- Not at all while any enabled endpoint has no event filter (receives all events). To receive this event, select event types on every enabled endpoint.\n- Not if the requester's details were deleted before delivery.\n\nVanta continues to send `v1.trust-center.access-request.received` for every request, so existing subscribers are unaffected.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "occurredAt",
+                  "trustCenter",
+                  "accessRequest"
+                ],
+                "properties": {
+                  "occurredAt": {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "When the access request was received."
+                  },
+                  "trustCenter": {
+                    "type": "object",
+                    "required": [
+                      "slugId"
+                    ],
+                    "properties": {
+                      "slugId": {
+                        "type": "string",
+                        "description": "The Trust Center slug ID."
+                      }
+                    }
+                  },
+                  "accessRequest": {
+                    "type": "object",
+                    "required": [
+                      "id",
+                      "email",
+                      "name",
+                      "companyName",
+                      "reason",
+                      "requestedResources",
+                      "accessLevel",
+                      "creationDate",
+                      "updatedDate"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "description": "The access request ID."
+                      },
+                      "email": {
+                        "type": "string",
+                        "description": "Email of the requester."
+                      },
+                      "name": {
+                        "type": "string",
+                        "description": "Name of the requester."
+                      },
+                      "companyName": {
+                        "type": "string",
+                        "description": "Name of the requester's company."
+                      },
+                      "reason": {
+                        "type": "string",
+                        "description": "Reason for the access request."
+                      },
+                      "requestedResources": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "nullable": true,
+                        "description": "IDs of the resources the requester asked to access."
+                      },
+                      "accessLevel": {
+                        "type": "string",
+                        "enum": [
+                          "FULL_ACCESS",
+                          "PARTIAL_ACCESS"
+                        ],
+                        "description": "Access level the requester asked for."
+                      },
+                      "creationDate": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When the access request was created."
+                      },
+                      "updatedDate": {
+                        "type": "string",
+                        "format": "date-time",
+                        "description": "When the access request was last updated."
+                      }
+                    }
+                  }
+                }
+              },
+              "example": {
+                "occurredAt": "2026-11-09T22:19:19.043Z",
+                "trustCenter": {
+                  "slugId": "example-trust-center"
+                },
+                "accessRequest": {
+                  "id": "a2f7e1b9d0c3f4e5a6c7b8d9",
+                  "email": "requester@example.com",
+                  "name": "Example Requester",
+                  "companyName": "Example Company",
+                  "reason": "I'm an existing customer",
+                  "requestedResources": [
+                    "663525a5e5cee1de0d0ab403"
+                  ],
+                  "accessLevel": "PARTIAL_ACCESS",
+                  "creationDate": "2026-11-09T22:19:19.043Z",
+                  "updatedDate": "2026-11-09T22:19:19.043Z"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Return any 2xx status within 15 seconds to acknowledge receipt."
+          }
+        }
+      }
+    },
     "/v1.trust-center.access-request.denied": {
       "post": {
         "operationId": "v1.trust-center.access-request.denied",

@@ -20264,7 +20264,7 @@
       },
       "EvidenceSuggestionJobScopeControls": {
         "title": "EvidenceSuggestionJobScopeControls",
-        "description": "Exactly the controls named.",
+        "description": "The control IDs stored with the job. New jobs exclude Vanta control library controls; older jobs can retain their original set.",
         "properties": {
           "type": {
             "type": "string",
@@ -20483,7 +20483,7 @@
       },
       "CreateEvidenceSuggestionJobInputControls": {
         "title": "CreateEvidenceSuggestionJobInputControls",
-        "description": "Exactly the controls named.",
+        "description": "The controls named, minus any from the Vanta control library. A request naming only Vanta library controls is rejected; IDs that match no control are kept and reported as not found.",
         "properties": {
           "type": {
             "type": "string",
