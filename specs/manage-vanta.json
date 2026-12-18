@@ -2412,6 +2412,134 @@
         "type": "object",
         "additionalProperties": false
       },
+      "VendorSecurityIncidentConfirmationStatus": {
+        "type": "string",
+        "enum": [
+          "POTENTIAL",
+          "SUSPECTED",
+          "CONFIRMED"
+        ]
+      },
+      "VendorSecurityIncidentSeverity": {
+        "type": "string",
+        "enum": [
+          "UNSPECIFIED",
+          "CRITICAL",
+          "HIGH",
+          "MEDIUM",
+          "LOW"
+        ],
+        "description": "UNSPECIFIED means the severity is not determined yet. The Monitoring feed shows it as Info, and the incident details show Unspecified."
+      },
+      "VendorSecurityIncident": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique identifier of the security incident. The same incident has the same ID under each vendor in your organization that Vanta matches to the same company."
+          },
+          "vendorId": {
+            "type": "string",
+            "description": "Unique identifier of the vendor in your organization."
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string",
+            "description": "Summary of the incident's impact."
+          },
+          "confirmationStatus": {
+            "$ref": "#/components/schemas/VendorSecurityIncidentConfirmationStatus"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/VendorSecurityIncidentSeverity"
+          },
+          "detectedDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time Vanta first recorded the incident, in ISO 8601 format."
+          },
+          "occurredDate": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "Earliest date in the incident's timeline, or null when the timeline has no dates."
+          },
+          "updatedDate": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Date and time the incident last changed, in ISO 8601 format."
+          }
+        },
+        "required": [
+          "id",
+          "vendorId",
+          "title",
+          "summary",
+          "confirmationStatus",
+          "severity",
+          "detectedDate",
+          "occurredDate",
+          "updatedDate"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "PaginatedResponse_VendorSecurityIncident_": {
+        "properties": {
+          "results": {
+            "properties": {
+              "data": {
+                "items": {
+                  "$ref": "#/components/schemas/VendorSecurityIncident"
+                },
+                "type": "array"
+              },
+              "pageInfo": {
+                "$ref": "#/components/schemas/PageInfo"
+              }
+            },
+            "required": [
+              "data",
+              "pageInfo"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ListVendorSecurityIncidentsQuery": {
+        "properties": {
+          "pageSize": {
+            "$ref": "#/components/schemas/PageSize"
+          },
+          "pageCursor": {
+            "$ref": "#/components/schemas/PageCursor"
+          },
+          "confirmationStatusMatchesAny": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSecurityIncidentConfirmationStatus"
+            },
+            "type": "array",
+            "description": "Match any specified confirmation status. Omitted: all statuses.",
+            "minItems": 1
+          },
+          "severityMatchesAny": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSecurityIncidentSeverity"
+            },
+            "type": "array",
+            "description": "Match any specified severity. Omitted: all severities. UNSPECIFIED means the severity is not determined yet. The Monitoring feed shows it as Info, and the incident details show Unspecified.",
+            "minItems": 1
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
       "VendorExternalFindingCveMetadata": {
         "properties": {
           "cvssScore": {
@@ -12634,6 +12762,101 @@
           "LAST_CHECK_OVER_14_DAYS"
         ],
         "type": "string"
+      },
+      "CurrentActorOrganization": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "displayName"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CurrentActorRole": {
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CurrentActorApplication": {
+        "properties": {
+          "clientId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "clientId",
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "CurrentActor": {
+        "properties": {
+          "actorType": {
+            "type": "string",
+            "description": "`USER` for a user token or `APPLICATION` for an application token. More values may be added."
+          },
+          "organization": {
+            "$ref": "#/components/schemas/CurrentActorOrganization",
+            "description": "The organization the token is connected to."
+          },
+          "role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CurrentActorRole"
+              }
+            ],
+            "nullable": true,
+            "description": "The user's organization role. Null for application tokens."
+          },
+          "user": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/User"
+              }
+            ],
+            "nullable": true,
+            "description": "The user the token acts as. Null for application tokens."
+          },
+          "application": {
+            "$ref": "#/components/schemas/CurrentActorApplication",
+            "description": "The application the token was issued to."
+          },
+          "scopes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "The scopes granted to the token."
+          }
+        },
+        "required": [
+          "actorType",
+          "organization",
+          "role",
+          "user",
+          "application",
+          "scopes"
+        ],
+        "type": "object",
+        "additionalProperties": false
       },
       "KnowledgeBaseResourceActorAssignment": {
         "properties": {
