@@ -8354,6 +8354,32 @@
         "type": "object",
         "additionalProperties": false
       },
+      "TestRerunResponse": {
+        "properties": {
+          "testId": {
+            "type": "string"
+          },
+          "testName": {
+            "type": "string"
+          },
+          "refreshStartedDate": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "enqueuedResourceFetchCount": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "required": [
+          "testId",
+          "testName",
+          "refreshStartedDate",
+          "enqueuedResourceFetchCount"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "PaginatedResponse_Test_": {
         "properties": {
           "results": {
@@ -15907,6 +15933,57 @@
         "required": [
           "results"
         ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "ImpactAssessmentSubmission": {
+        "properties": {
+          "impactAssessmentId": {
+            "type": "string",
+            "description": "ID of the submitted version."
+          },
+          "impactAssessmentName": {
+            "type": "string",
+            "description": "Name of the submitted assessment."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING_APPROVAL",
+              "APPROVED"
+            ],
+            "description": "Current status, either PENDING_APPROVAL or APPROVED."
+          }
+        },
+        "required": [
+          "impactAssessmentId",
+          "impactAssessmentName",
+          "status"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "SubmitImpactAssessmentForApprovalInput": {
+        "properties": {
+          "approvalChain": {
+            "items": {
+              "properties": {
+                "approvers": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "approvers"
+              ],
+              "type": "object"
+            },
+            "type": "array",
+            "description": "Ordered steps containing eligible approver user IDs."
+          }
+        },
         "type": "object",
         "additionalProperties": false
       },
@@ -27706,6 +27783,63 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/CreateCustomAgentInput"
+              }
+            }
+          }
+        },
+        "x-vanta-experimental": true
+      }
+    },
+    "/experimental/impact-assessments/{impactAssessmentId}/submit-for-approval": {
+      "post": {
+        "operationId": "SubmitImpactAssessmentForApproval",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImpactAssessmentSubmission"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "impactAssessmentId": "65cc92bcd4b71802be703233",
+                      "impactAssessmentName": "Marketing analytics",
+                      "status": "PENDING_APPROVAL"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Experimental endpoint. This endpoint may change or be removed without prior notice. It is not covered by the stable API compatibility contract.\n\nSubmit the latest draft as the authenticated user. Omit approvalChain to use the saved chain. Requires a user token with write access.",
+        "summary": "Submit an impact assessment for approval",
+        "tags": [
+          "Impact Assessments"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "impactAssessmentId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitImpactAssessmentForApprovalInput"
               }
             }
           }
