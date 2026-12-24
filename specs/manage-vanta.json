@@ -18432,7 +18432,7 @@
           },
           "requestType": {
             "type": "string",
-            "description": "The privacy right being exercised. Current values are RIGHT_TO_ACCESS, RIGHT_TO_RECTIFICATION, RIGHT_TO_OBJECTION, RIGHT_TO_KNOW, RIGHT_TO_RESTRICTION, and RIGHT_TO_DELETION; more may be added."
+            "description": "The privacy right being exercised. Current values are RIGHT_TO_ACCESS, RIGHT_TO_RECTIFICATION, RIGHT_TO_OBJECTION, RIGHT_TO_KNOW, RIGHT_TO_RESTRICTION, RIGHT_TO_DELETION, and RIGHT_TO_COMPLAIN; more may be added."
           },
           "source": {
             "type": "string",
