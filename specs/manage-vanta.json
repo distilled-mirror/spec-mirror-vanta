@@ -38976,6 +38976,49 @@
         ]
       }
     },
+    "/tests/{testId}/rerun": {
+      "post": {
+        "operationId": "RerunTest",
+        "responses": {
+          "202": {
+            "description": "Refresh accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestRerunResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The test has no active versions"
+          },
+          "429": {
+            "description": "Too many test reruns. Retry after the number of seconds in Retry-After."
+          }
+        },
+        "description": "Starts an asynchronous test refresh. Acceptance indicates the refresh has started.",
+        "summary": "Rerun a test",
+        "tags": [
+          "Tests"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "path",
+            "name": "testId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
     "/trust-centers/{slugId}": {
       "get": {
         "operationId": "GetTrustCenter",
