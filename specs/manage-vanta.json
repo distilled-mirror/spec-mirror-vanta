@@ -1853,9 +1853,6 @@
             "type": "string",
             "nullable": true
           },
-          "isMatched": {
-            "type": "boolean"
-          },
           "category": {
             "type": "string",
             "nullable": true
@@ -1869,15 +1866,11 @@
           "sources": {
             "items": {
               "properties": {
-                "ingestionMethod": {
-                  "type": "string"
-                },
                 "url": {
                   "type": "string"
                 }
               },
               "required": [
-                "ingestionMethod",
                 "url"
               ],
               "type": "object"
@@ -1894,7 +1887,6 @@
           "id",
           "name",
           "url",
-          "isMatched",
           "category",
           "locations",
           "sources",
@@ -17247,15 +17239,11 @@
               "sources": {
                 "items": {
                   "properties": {
-                    "ingestionMethod": {
-                      "type": "string"
-                    },
                     "url": {
                       "type": "string"
                     }
                   },
                   "required": [
-                    "ingestionMethod",
                     "url"
                   ],
                   "type": "object"
@@ -18503,6 +18491,54 @@
         ],
         "type": "object",
         "additionalProperties": false
+      },
+      "PaginatedResponse_DataSubjectRequest_": {
+        "properties": {
+          "results": {
+            "properties": {
+              "data": {
+                "items": {
+                  "$ref": "#/components/schemas/DataSubjectRequest"
+                },
+                "type": "array"
+              },
+              "pageInfo": {
+                "$ref": "#/components/schemas/PageInfo"
+              }
+            },
+            "required": [
+              "data",
+              "pageInfo"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "DataSubjectRequestType": {
+        "type": "string",
+        "enum": [
+          "RIGHT_TO_ACCESS",
+          "RIGHT_TO_RECTIFICATION",
+          "RIGHT_TO_OBJECTION",
+          "RIGHT_TO_KNOW",
+          "RIGHT_TO_RESTRICTION",
+          "RIGHT_TO_DELETION",
+          "RIGHT_TO_COMPLAIN"
+        ]
+      },
+      "DataSubjectRequestSource": {
+        "type": "string",
+        "enum": [
+          "PHONE",
+          "EMAIL",
+          "CHAT",
+          "ONLINE_FORM"
+        ]
       },
       "UserDefinedTagCategory": {
         "properties": {
@@ -28299,6 +28335,185 @@
         "x-vanta-experimental": true
       }
     },
+    "/experimental/data-subject-requests": {
+      "get": {
+        "operationId": "ListDataSubjectRequests",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_DataSubjectRequest_"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "results": {
+                        "pageInfo": {
+                          "endCursor": "eyJpIjowfQ==",
+                          "hasNextPage": false,
+                          "hasPreviousPage": false,
+                          "startCursor": "eyJpIjowfQ=="
+                        },
+                        "data": [
+                          {
+                            "id": "6650c1f2a3b4c5d6e7f80912",
+                            "displayId": "48213907",
+                            "requesterName": "Ada Lovelace",
+                            "requesterEmail": "ada@example.com",
+                            "dataSubjectName": "Ada Lovelace",
+                            "dataSubjectEmail": "ada@example.com",
+                            "relationship": "Customer",
+                            "requestType": "RIGHT_TO_ACCESS",
+                            "source": "ONLINE_FORM",
+                            "status": "IN_PROGRESS",
+                            "assigneeId": "65cc92bcd4b71802be703233",
+                            "receivedDate": "2026-03-02T09:30:00.000Z",
+                            "dueDate": "2026-04-01T09:30:00.000Z",
+                            "closedDate": null,
+                            "slaDays": 30,
+                            "additionalInfo": "Please include records from the mobile app.",
+                            "collectedData": [
+                              {
+                                "id": "customer-data-export",
+                                "fileName": "customer-data-export.csv",
+                                "uploadDate": "2026-03-10T14:00:00.000Z",
+                                "uploadedByName": "Grace Hopper",
+                                "sentDate": null,
+                                "isRemovedByRetentionPolicy": false
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Experimental endpoint. This endpoint may change or be removed without prior notice. It is not covered by the stable API compatibility contract.\n\nReturns the data subject requests in your organization, newest received first. Combine filters to narrow the results; a request must match all of them.",
+        "summary": "List data subject requests",
+        "tags": [
+          "Data Subject Requests"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageSize"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageCursor",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageCursor"
+            }
+          },
+          {
+            "description": "Search by requester name or email. A number also matches requests whose display ID starts with it.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter to requests with any of these statuses.",
+            "in": "query",
+            "name": "statusMatchesAny",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DataSubjectRequestStatus"
+              }
+            }
+          },
+          {
+            "description": "Filter to requests exercising any of these privacy rights.",
+            "in": "query",
+            "name": "requestTypeMatchesAny",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DataSubjectRequestType"
+              }
+            }
+          },
+          {
+            "description": "Filter to requests received through any of these channels.",
+            "in": "query",
+            "name": "sourceMatchesAny",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/DataSubjectRequestSource"
+              }
+            }
+          },
+          {
+            "description": "Filter to requests with any of these `relationship` values. Values must match exactly, including case.",
+            "in": "query",
+            "name": "relationshipMatchesAny",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Filter to requests assigned to any of these user IDs.",
+            "in": "query",
+            "name": "assigneeIdMatchesAny",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "description": "Filter to requests due at or after this time. Include a timezone; a date without a time means midnight UTC.",
+            "in": "query",
+            "name": "dueAfterDate",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter to requests due at or before this time. Include a timezone; a date without a time means midnight UTC, so use the end of the day to include that whole day.",
+            "in": "query",
+            "name": "dueBeforeDate",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "x-vanta-experimental": true
+      }
+    },
     "/experimental/data-subject-requests/{dataSubjectRequestId}": {
       "get": {
         "operationId": "GetDataSubjectRequest",
@@ -28446,15 +28661,13 @@
                             "id": "YXdzLmFtYXpvbi5jb20",
                             "name": "Amazon Web Services",
                             "url": "aws.amazon.com",
-                            "isMatched": true,
                             "category": "Cloud hosting",
                             "locations": [
                               "US"
                             ],
                             "sources": [
                               {
-                                "url": "https://vendor.example/subprocessors",
-                                "ingestionMethod": "ADMIN"
+                                "url": "https://vendor.example/subprocessors"
                               }
                             ],
                             "dependentVendorCount": 12
@@ -28567,8 +28780,7 @@
                               ],
                               "sources": [
                                 {
-                                  "url": "https://vendor.example/subprocessors",
-                                  "ingestionMethod": "ADMIN"
+                                  "url": "https://vendor.example/subprocessors"
                                 }
                               ]
                             }
@@ -47581,15 +47793,13 @@
                             "id": "YXdzLmFtYXpvbi5jb20",
                             "name": "Amazon Web Services",
                             "url": "aws.amazon.com",
-                            "isMatched": true,
                             "category": "Cloud hosting",
                             "locations": [
                               "US"
                             ],
                             "sources": [
                               {
-                                "url": "https://vendor.example/subprocessors",
-                                "ingestionMethod": "ADMIN"
+                                "url": "https://vendor.example/subprocessors"
                               }
                             ],
                             "dependentVendorCount": 12
