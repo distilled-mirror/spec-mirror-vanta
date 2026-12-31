@@ -3954,6 +3954,44 @@
           "RESOLVED"
         ]
       },
+      "VendorSecurityIncidentAlertExposure": {
+        "type": "string",
+        "enum": [
+          "DIRECT",
+          "FOURTH_PARTY"
+        ]
+      },
+      "VendorSecurityIncidentAlertDependentVendorImpactState": {
+        "type": "string",
+        "enum": [
+          "AWAITING_RESPONSE",
+          "INVESTIGATING",
+          "CONFIRMED_IMPACTED",
+          "NOT_IMPACTED"
+        ],
+        "description": "How the incident affects the dependent vendor. AWAITING_RESPONSE is the default, and doesn’t mean that the vendor was contacted."
+      },
+      "VendorSecurityIncidentAlertDependentVendor": {
+        "properties": {
+          "vendorId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "description": "The vendor's name in your vendor list. Empty if the vendor record has no name."
+          },
+          "impactState": {
+            "$ref": "#/components/schemas/VendorSecurityIncidentAlertDependentVendorImpactState"
+          }
+        },
+        "required": [
+          "vendorId",
+          "name",
+          "impactState"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
       "VendorSecurityIncidentAlertStatus": {
         "type": "string",
         "enum": [
@@ -4243,11 +4281,40 @@
             },
             "type": "array"
           },
+          "affectedVendorNames": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "description": "Names of the company that Vanta linked this incident to. This can be a related company instead of the one where the incident happened, and it might not be one of your vendors. If you have more than one active vendor record for that company, each name is returned. Names don’t match affectedVendorIds by position. Empty if no name is available."
+          },
           "relatedVendorIds": {
             "items": {
               "type": "string"
             },
             "type": "array"
+          },
+          "exposures": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSecurityIncidentAlertExposure"
+            },
+            "type": "array",
+            "description": "How the incident reaches your organization, as recorded on the alert based on your alert settings at the time. DIRECT means that it affects one of your vendors. FOURTH_PARTY means that it affects a company that one of your vendors depends on. A missing value doesn’t mean that there is no such exposure. If fourth-party incidents aren’t available to you, only DIRECT is returned."
+          },
+          "dependentVendors": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSecurityIncidentAlertDependentVendor"
+            },
+            "type": "array",
+            "nullable": true,
+            "description": "Your active vendors that depend on a company in this incident, for DIRECT incidents too. Vendors in procurement aren’t included. Leaves out vendors that the incident itself names. A list or update can return only some of them, with the vendors in vendorIdMatchesAny first; compare with dependentVendorCount. Getting an alert by ID returns all of them. Null if fourth-party incidents aren’t available to you."
+          },
+          "dependentVendorCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true,
+            "description": "Full length of the dependentVendors list, including any vendors that a list or update leaves out. Vendors in procurement aren’t included. Null if fourth-party incidents aren’t available to you.",
+            "minimum": 0
           },
           "status": {
             "$ref": "#/components/schemas/VendorSecurityIncidentAlertStatus"
@@ -4283,7 +4350,11 @@
           "createdAt",
           "updatedAt",
           "affectedVendorIds",
+          "affectedVendorNames",
           "relatedVendorIds",
+          "exposures",
+          "dependentVendors",
+          "dependentVendorCount",
           "status",
           "title",
           "rootCause",
@@ -4339,9 +4410,17 @@
               "type": "string"
             },
             "type": "array",
-            "description": "Organization vendor IDs.",
+            "description": "Organization vendor IDs. Returns alerts for incidents that affect any of these vendors. If fourth-party incidents are available to you, it also matches active vendors that depend on a company in the incident, but not vendors in procurement. A vendor that the incident names can match this way too, but isn’t in dependentVendors. With exposureMatchesAny, a vendor matches only through the exposures you request.",
             "minItems": 1,
             "maxItems": 20
+          },
+          "exposureMatchesAny": {
+            "items": {
+              "$ref": "#/components/schemas/VendorSecurityIncidentAlertExposure"
+            },
+            "type": "array",
+            "description": "Filter by how the incident reaches your organization. Returns alerts with any of the specified exposures. To get every match for a vendor in vendorIdMatchesAny, request both exposures, because an alert recorded with one exposure can match a vendor through the other. If omitted, returns alerts with a DIRECT exposure. FOURTH_PARTY matches alerts only if fourth-party incidents are available to your organization and you can view fourth parties.",
+            "minItems": 1
           },
           "resolutionStateMatchesAny": {
             "items": {
@@ -12566,6 +12645,51 @@
               "data": {
                 "items": {
                   "$ref": "#/components/schemas/Person"
+                },
+                "type": "array"
+              },
+              "pageInfo": {
+                "$ref": "#/components/schemas/PageInfo"
+              }
+            },
+            "required": [
+              "data",
+              "pageInfo"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "results"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "OrganizationRole": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "ID to provide when assigning this role to a user."
+          },
+          "name": {
+            "type": "string",
+            "description": "Name displayed in Vanta."
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "PaginatedResponse_OrganizationRole_": {
+        "properties": {
+          "results": {
+            "properties": {
+              "data": {
+                "items": {
+                  "$ref": "#/components/schemas/OrganizationRole"
                 },
                 "type": "array"
               },
@@ -33602,6 +33726,68 @@
         "parameters": []
       }
     },
+    "/organization-roles": {
+      "get": {
+        "operationId": "ListAssignableRoles",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedResponse_OrganizationRole_"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "results": {
+                        "data": [
+                          {}
+                        ],
+                        "pageInfo": {
+                          "startCursor": "eyJpIjowfQ==",
+                          "endCursor": "eyJpIjowfQ==",
+                          "hasNextPage": false,
+                          "hasPreviousPage": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Returns the built-in and custom roles that can be assigned to user\naccounts in this organization.",
+        "summary": "List assignable organization roles",
+        "tags": [
+          "Organization Roles"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "pageSize",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageSize"
+            }
+          },
+          {
+            "in": "query",
+            "name": "pageCursor",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/PageCursor"
+            }
+          }
+        ]
+      }
+    },
     "/organization/company-profile": {
       "get": {
         "operationId": "GetCompanyProfile",
@@ -44432,6 +44618,84 @@
         }
       }
     },
+    "/users/set-roles": {
+      "post": {
+        "operationId": "SetUserRoles",
+        "responses": {
+          "200": {
+            "description": "Ok",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BulkResponse"
+                },
+                "examples": {
+                  "Example 1": {
+                    "value": {
+                      "results": [
+                        {
+                          "id": "69c55d93ca5e7c5217d4c993",
+                          "status": "SUCCESS"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Assigns existing built-in or custom roles to active users. Get user IDs\nfrom List active users and role IDs from List assignable organization roles.\nEach user is processed in request order. If any update fails, the 422\nresponse includes a result for every user, including successful updates.\nAn account that already has the requested role counts as a success.",
+        "summary": "Update user roles",
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "updates": {
+                    "items": {
+                      "properties": {
+                        "organizationRoleId": {
+                          "type": "string",
+                          "description": "ID of the organization role to assign."
+                        },
+                        "id": {
+                          "type": "string",
+                          "description": "ID of the user whose role to update."
+                        }
+                      },
+                      "required": [
+                        "organizationRoleId",
+                        "id"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array",
+                    "description": "Role updates, each for a distinct user.",
+                    "minItems": 1,
+                    "maxItems": 50
+                  }
+                },
+                "required": [
+                  "updates"
+                ],
+                "type": "object"
+              }
+            }
+          }
+        }
+      }
+    },
     "/users/{userId}": {
       "get": {
         "operationId": "GetUser",
@@ -45650,7 +45914,7 @@
             }
           }
         },
-        "description": "Returns a paginated list of security incident alerts that affect your vendors. Requires continuous monitoring.",
+        "description": "Returns a paginated list of security incident alerts that affect your vendors. To include incidents at the companies your vendors depend on, use exposureMatchesAny. Requires continuous monitoring.",
         "summary": "List vendor security incident alerts",
         "tags": [
           "Vendor Security Incident Alerts"
@@ -45687,7 +45951,7 @@
             }
           },
           {
-            "description": "Organization vendor IDs.",
+            "description": "Organization vendor IDs. Returns alerts for incidents that affect any of these vendors. If fourth-party incidents are available to you, it also matches active vendors that depend on a company in the incident, but not vendors in procurement. A vendor that the incident names can match this way too, but isn’t in dependentVendors. With exposureMatchesAny, a vendor matches only through the exposures you request.",
             "in": "query",
             "name": "vendorIdMatchesAny",
             "required": false,
@@ -45698,6 +45962,19 @@
               },
               "minItems": 1,
               "maxItems": 20
+            }
+          },
+          {
+            "description": "Filter by how the incident reaches your organization. Returns alerts with any of the specified exposures. To get every match for a vendor in vendorIdMatchesAny, request both exposures, because an alert recorded with one exposure can match a vendor through the other. If omitted, returns alerts with a DIRECT exposure. FOURTH_PARTY matches alerts only if fourth-party incidents are available to your organization and you can view fourth parties.",
+            "in": "query",
+            "name": "exposureMatchesAny",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/VendorSecurityIncidentAlertExposure"
+              },
+              "minItems": 1
             }
           },
           {
@@ -45805,7 +46082,22 @@
                           "affectedVendorIds": [
                             "68f620000000000000000002"
                           ],
+                          "affectedVendorNames": [
+                            "Example Vendor"
+                          ],
                           "relatedVendorIds": [],
+                          "exposures": [
+                            "DIRECT",
+                            "FOURTH_PARTY"
+                          ],
+                          "dependentVendors": [
+                            {
+                              "vendorId": "68f620000000000000000003",
+                              "name": "Example Dependent Vendor",
+                              "impactState": "INVESTIGATING"
+                            }
+                          ],
+                          "dependentVendorCount": 1,
                           "status": "CONFIRMED",
                           "title": "Confirmed unauthorized access at Example Vendor",
                           "rootCause": "COMPROMISED_CREDENTIALS",
@@ -45883,7 +46175,7 @@
             }
           }
         },
-        "description": "Retrieves a specific security incident alert that affects one of your vendors, by ID. Requires continuous monitoring.",
+        "description": "Retrieves a specific security incident alert that affects one of your vendors or a company your vendors depend on, by ID. Requires continuous monitoring.",
         "summary": "Get vendor security incident alert by ID",
         "tags": [
           "Vendor Security Incident Alerts"
