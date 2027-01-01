@@ -5291,11 +5291,46 @@
               "$ref": "#/components/schemas/VendorAlertSettingsItem"
             },
             "type": "array",
-            "description": "Effective organization-wide settings, including defaults for missing categories."
+            "description": "Effective organization-wide settings, including defaults for missing categories. Fourth-party security incidents are in `fourthPartySecurityIncidents`, not in this list."
+          },
+          "fourthPartySecurityIncidents": {
+            "properties": {
+              "severitySetting": {
+                "$ref": "#/components/schemas/VendorAlertSeveritySetting"
+              },
+              "riskLevelSetting": {
+                "$ref": "#/components/schemas/VendorAlertRiskLevelSetting"
+              },
+              "isEnabled": {
+                "type": "boolean",
+                "description": "Whether alerts for fourth-party security incidents are enabled."
+              }
+            },
+            "required": [
+              "severitySetting",
+              "riskLevelSetting",
+              "isEnabled"
+            ],
+            "type": "object",
+            "nullable": true,
+            "description": "Effective settings for security incidents at the companies your vendors depend on. To change them, send the same field when you update the settings. `riskLevelSetting` is the inherent risk of the vendors that depend on the fourth party. One vendor at a matching level is enough. ANY includes unscored vendors. `severitySetting` is the severity of the incident, and ANY includes LOW, MEDIUM, HIGH and CRITICAL. An incident with UNSPECIFIED severity doesn’t create an alert. Null if fourth-party incidents aren’t available for your organization."
           }
         },
         "required": [
-          "items"
+          "items",
+          "fourthPartySecurityIncidents"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "OutboundError": {
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
         ],
         "type": "object",
         "additionalProperties": false
@@ -5321,6 +5356,23 @@
         "type": "object",
         "additionalProperties": false
       },
+      "FourthPartySecurityIncidentsChange": {
+        "description": "Partial update of the settings for fourth-party security incidents. Omitted fields remain unchanged. Required if you don’t send `changes`. Accepted only if fourth-party incidents are available for your organization.",
+        "properties": {
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Whether alerts for fourth-party security incidents are enabled."
+          },
+          "riskLevelSetting": {
+            "$ref": "#/components/schemas/VendorAlertRiskLevelSetting"
+          },
+          "severitySetting": {
+            "$ref": "#/components/schemas/VendorAlertSeveritySetting"
+          }
+        },
+        "type": "object",
+        "additionalProperties": false
+      },
       "UpdateVendorAlertSettingsInput": {
         "properties": {
           "changes": {
@@ -5328,12 +5380,12 @@
               "$ref": "#/components/schemas/VendorAlertSettingsChange"
             },
             "type": "array",
-            "description": "Partial updates, with each category appearing at most once. Omitted fields remain unchanged."
+            "description": "Partial updates, with each category appearing at most once. Omitted fields remain unchanged. Required if you don’t send `fourthPartySecurityIncidents`."
+          },
+          "fourthPartySecurityIncidents": {
+            "$ref": "#/components/schemas/FourthPartySecurityIncidentsChange"
           }
         },
-        "required": [
-          "changes"
-        ],
         "type": "object",
         "additionalProperties": false
       },
@@ -11809,18 +11861,6 @@
           "rejectedByReason",
           "problemRows",
           "hasTruncatedProblemRows"
-        ],
-        "type": "object",
-        "additionalProperties": false
-      },
-      "OutboundError": {
-        "properties": {
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "message"
         ],
         "type": "object",
         "additionalProperties": false
@@ -44758,7 +44798,7 @@
             }
           }
         },
-        "description": "Retrieves the alert settings in effect for your organization, one set for each\nalert category, including security incidents. Categories and settings you haven’t\nconfigured use their defaults. Requires continuous monitoring.",
+        "description": "Retrieves the alert settings in effect for your organization, one set for each\nalert category. Fourth-party security incidents are in\n`fourthPartySecurityIncidents`, which is null if they aren’t available for your organization.\nCategories and settings you haven’t configured use their defaults. Requires\ncontinuous monitoring.",
         "summary": "Get vendor alert settings",
         "tags": [
           "Vendor Alert Settings"
@@ -44790,15 +44830,30 @@
                           "riskLevelSetting": "HIGH_CRITICAL",
                           "severitySetting": "HIGH_CRITICAL"
                         }
-                      ]
+                      ],
+                      "fourthPartySecurityIncidents": {
+                        "isEnabled": true,
+                        "riskLevelSetting": "HIGH_CRITICAL",
+                        "severitySetting": "HIGH_CRITICAL"
+                      }
                     }
                   }
                 }
               }
             }
+          },
+          "422": {
+            "description": "Fourth-party security incidents aren’t available for your organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OutboundError"
+                }
+              }
+            }
           }
         },
-        "description": "Changes alert settings for your organization. Categories and fields you leave\nout keep their current values, and no setting can be set to null. The response\nreturns the complete updated settings. If someone else updates the settings\nbetween your read and your save, your update can overwrite theirs. Requires\ncontinuous monitoring.",
+        "description": "Changes alert settings for your organization. Send `changes`,\n`fourthPartySecurityIncidents`, or both. Categories and fields you leave out\nkeep their current values. Don’t send null for a setting. The response returns\nthe complete updated settings. If two updates run at the same time, one can\noverwrite the other. Requires continuous monitoring.",
         "summary": "Update vendor alert settings",
         "tags": [
           "Vendor Alert Settings"
